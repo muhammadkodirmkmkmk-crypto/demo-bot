@@ -1492,8 +1492,16 @@ def ai_reply(key):
     c["script"] = script
     if TYPING_DELAY and c.get("channel") != "ig":
         typing(c["chat_id"], c["bc_id"])
+    stamp0 = c.get("last_client")
     d = generate_reply(c, script) or {"messages": []}
     out = d.get("messages") or []
+    if c.get("last_client") != stamp0 and c.get("stale_drops", 0) < 2:
+        # javob tayyorlanayotganda mijoz yana yozdi (masalan, savolimizga allaqachon javob berdi) —
+        # eskirgan javobni yubormaymiz; yangi xabar uchun navbatdagi respond() hammasiga bitta javob beradi
+        c["stale_drops"] = c.get("stale_drops", 0) + 1
+        print("Stale reply dropped:", key)
+        return
+    c["stale_drops"] = 0
     if str(d.get("action") or "") == "ignore":
         with LOCK:
             c["status"] = "ignored"
