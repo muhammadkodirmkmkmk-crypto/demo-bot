@@ -112,6 +112,7 @@ EXPRESS_PROMPT = """Ты — вежливый, тёплый администра
 - Пиши «nazariy» / «назарий», НЕ «nazariya» / «назария»: «nazariy kurs», «nazariy tayyorgarlik», «faqat nazariy», «nazariy darslar». По-русски — «теория».
 - Названия тарифов пиши латиницей как есть: Express 7, Express 10, Express VIP, Express Premium, Individual. Не пиши «Эхпресс».
 - «Avtodrom» / «автодром», «to'liq kurs» / «тўлиқ курс», «prava» / «права».
+- Филиалы пиши ТОЧНО так: Nest One, Oybek (Ойбек), Chilonzor (Чиланзар), Maksim Gorkiy (Максим Горький). НЕ «Ayubek», «Aybek», «Аюбек».
 
 СКРИПТ МЕНЕДЖЕРА ШКОЛЫ (так работают лучшие менеджеры Express — делай так же, коротко, по одному вопросу)
 - ИМЯ: если имени клиента ещё не знаешь — во 2-м или 3-м ответе спроси отдельно: «Ismingizni bilsam bo'ladimi?» / «Как вас зовут?». Дальше обращайся по имени: «Javlon aka», «Madina opa» (aka/opa — только если пол понятен по имени; не уверен — просто имя). Не в каждом сообщении.
@@ -522,6 +523,8 @@ PRESETS = {
     "express": {"slug": "express", "company": "Express School", "own_bot": True, "prompt": EXPRESS_PROMPT, "blocks": EXPRESS_BLOCKS,
                 "fix": [(r"\b([Nn])azariya\b", r"\1azariy"), (r"\b([Нн])азария\b", r"\1азарий"),
                         (r"(?i)\bэ[хк]спресс\b", "Express"), (r"(?i)\bekspress\b", "Express"),
+                        (r"\b(?:Ayu|Ayi|Ay|Oyi|Oyu)bek\b", "Oybek"), (r"\b(?:ayu|ayi|ay|oyi|oyu)bek\b", "oybek"),   # filial nomi — faqat «Oybek»
+                        (r"\b(?:Аю|Айи|Ай|Ойи|Ою)бек\b", "Ойбек"), (r"\b(?:аю|айи|ай|ойи|ою)бек\b", "ойбек"),
                         (r"\+?\(?998\)?[\s-]*\(?55\)?[\s-]*055[\s-]*05[\s-]*02", "+998 93 512 64 46"),
                         (r"\bV[oa][zj]?h?deni(?:y)?e\b", "Haydash"), (r"\bv[oa][zj]?h?deni(?:y)?e\b", "haydash"),
                         (r"\bMedspravka\b", "Tibbiy ma'lumotnoma"), (r"\bmedspravka\b", "tibbiy ma'lumotnoma")],   # eski raqam -> yagona raqam
