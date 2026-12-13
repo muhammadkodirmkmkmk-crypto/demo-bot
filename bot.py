@@ -699,6 +699,40 @@ def claude(system, messages, max_tokens=500, model=None, cache_prefix=None):
     return ""
 
 
+WORK_FROM, WORK_TO = 9, 18            # administrator qo'ng'iroq qiladigan vaqt (Toshkent)
+
+
+def off_hours(now=None):
+    h = datetime.fromtimestamp(now or time.time(), TZ).hour
+    if h >= WORK_TO:
+        return "evening"
+    if h < WORK_FROM:
+        return "morning"
+    return ""
+
+
+OFF_FIX = {
+    "evening": [(r"(?i)\b15 ?daqiqa(?:da| ichida)\b", "ertaga ish vaqtida"),
+                (r"(?i)15 ?дақиқа(?:да| ичида)", "эртага иш вақтида"),
+                (r"(?i)(?:в течение|через|за) 15 минут", "завтра в рабочее время"),
+                (r"(?i)15 минут", "завтра в рабочее время")],
+    "morning": [(r"(?i)\b15 ?daqiqa(?:da| ichida)\b", "bugun soat 9:00 dan keyin"),
+                (r"(?i)15 ?дақиқа(?:да| ичида)", "бугун соат 9:00 дан кейин"),
+                (r"(?i)(?:в течение|через|за) 15 минут", "сегодня после 9:00"),
+                (r"(?i)15 минут", "сегодня после 9:00")],
+}
+
+
+def off_hours_fix(text):
+    """Ish vaqtidan tashqari «15 daqiqada qo'ng'iroq qiladi» deb va'da bermaymiz"""
+    oh = off_hours()
+    if not oh or not text:
+        return text
+    for pat, rep in OFF_FIX[oh]:
+        text = re.sub(pat, rep, text)
+    return text
+
+
 KEY_ALERT_TS = [0.0]
 
 
@@ -1277,6 +1311,12 @@ def generate_reply(c, script, model=None):
         mode = ("ЭТО ПЕРВЫЙ ОТВЕТ В ДИАЛОГЕ: 3 сообщения — приветствие; как дела; лёгкое уточнение его вопроса."
                 if first else "Диалог уже идёт: НЕ здоровайся и не спрашивай про дела. 1-2 коротких сообщения.")
     dyn = SCRIPT_HINT[script] + "\n\n" + facts_block(c) + "\n\n" + mode + BOSS.rules_block(c)
+    oh = off_hours()
+    if oh:
+        dyn += ("\n\nСЕЙЧАС НЕРАБОЧЕЕ ВРЕМЯ (Ташкент, " + datetime.now(TZ).strftime("%H:%M") + "). НЕ обещай звонок «через 15 минут». "
+                + ("Говори: администратор позвонит ЗАВТРА в рабочее время (с 9:00) — «Administrator ertaga ish vaqtida qo'ng'iroq qiladi»."
+                   if oh == "evening" else
+                   "Говори: администратор позвонит СЕГОДНЯ после 9:00 — «Administrator bugun soat 9:00 dan keyin qo'ng'iroq qiladi»."))
     if client_used_voice(c) and STT.tts_enabled():
         dyn += ("\n\nКлиент прислал голосовое. Твой ответ будет озвучен и отправлен голосовым — не пиши, что умеешь только текстом.\n"
                 "Добавь в JSON поле \"voice\": то, что ты СКАЖЕШЬ голосом, — тепло и по-человечески, как живой менеджер:\n"
@@ -1321,7 +1361,9 @@ def generate_reply(c, script, model=None):
             raw_msgs = raw_msgs[:limit - 1] + [" ".join(raw_msgs[limit - 1:])]
         raw_msgs = [m for m in raw_msgs if m and not looks_like_service_text(m)]
         d["_raw"] = raw_msgs
-        out = [render(m, script) for m in raw_msgs]
+        out = [off_hours_fix(render(m, script)) for m in raw_msgs]
+        if d.get("voice"):
+            d["voice"] = off_hours_fix(str(d["voice"]))
         d["messages"] = out
         problems = []
         n_client = sum(1 for h in c["history"] if h["r"] == "u")
