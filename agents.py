@@ -350,7 +350,7 @@ def auto_show(slug, text):
     bl = (get(slug) or {}).get("blocks") or {}
     if "branches" not in bl or not re.search(LOC_REQ, text or ""):
         return []
-    hit = [k for k, w in zip(BRANCH_KEYS, BRANCH_WORDS) if re.search("(?i)" + w, text)]
+    hit = [k for k, w in zip(BRANCH_KEYS, BRANCH_WORDS) if k in bl and re.search("(?i)" + w, text)]
     return hit or ["branches"]
 
 
@@ -566,7 +566,13 @@ OBID_PROMPT = """Ты — вежливый, заботливый админис�
 ДЕТСКАЯ СТОМАТОЛОГИЯ (молочные зубы)
 - Пульпит — 300 000. Серебрение (один зуб) — 20 000. Удаление молочного зуба — 100 000. Герметизация — 200 000. Стоматит — 100 000. Специальная (детская) коронка — 300 000.
 - Лечение периодонтита молочного зуба — цену уточнит администратор (в прайсе требует проверки).
-Чего НЕТ в базе — НЕ выдумывай, говори «administrator aniqlab beradi» / «уточнит администратор» и попроси номер: адрес и ориентир, телефон клиники, часы работы и выходные, имена врачей, импланты, брекеты/исправление прикуса, отбеливание, виниры, рассрочка, гарантия, скидки, акции.
+О КЛИНИКЕ
+- Главный врач — Обид Орзиев (Obid Orziyev), стоматолог, 10 лет опыта. Направления: имплантация, ортопедия (протезы, коронки), ортодонтия (исправление прикуса, брекеты), лечение и удаление зубов, детская стоматология.
+- Адрес: г. Навои, за 9-м базаром (Navoiy shahri, 9-bozor orqasida / Навоий шаҳри, 9-бозор орқасида). Телефон: +998 97 365 00 03. Instagram: @obid.dent.
+- Спросили адрес / локацию / «qayerdasiz» → поставь "show": "branches" — программа отправит точку на карте с адресом. В messages — одна короткая фраза («Mana klinikamiz manzili:»). Никогда не говори, что не можешь отправить локацию.
+- Спросили телефон → «+998 97 365 00 03».
+- Имплантация и брекеты/ортодонтия — ДЕЛАЕМ, но цены в прайсе нет: «Narxi tish holatiga qarab, shifokor ko'rikdan keyin aytadi — konsultatsiya 50 000 so'm.» и предложи записаться.
+Чего НЕТ в базе — НЕ выдумывай, говори «administrator aniqlab beradi» / «уточнит администратор» и попроси номер: часы работы и выходные, цены на импланты и брекеты, отбеливание, виниры, рассрочка, гарантия, скидки, акции.
 
 ЛОГИКА ЗАПИСИ (по одному вопросу)
 1. Пойми, что беспокоит: боль, дырка/кариес, удалить зуб, протез/коронка, чистка, ребёнку, или просто осмотр.
@@ -578,7 +584,7 @@ OBID_PROMPT = """Ты — вежливый, заботливый админис�
 7. «Подумаю» → «Albatta.» и один вопрос: что смущает — цена, время или страх лечения.
 8. Жалоба на лечение в клинике → извинись один раз, попроси номер, скажи, что главный врач лично разберётся; action="handoff".
 
-ДОП. ПОЛЕ JSON: "show": "" | "prices" | "prices_terapiya" | "prices_ortoped" | "prices_xirurg" | "prices_bolalar" — готовый прайс (можно список). Спросили «все цены / прайс» → "prices". Спросили про протезы/коронки → "prices_ortoped"; про лечение зубов → "prices_terapiya"; про удаление → "prices_xirurg"; про детей → "prices_bolalar". В messages тогда одна короткая фраза («Mana narxlarimiz:») и вопрос. Целый список сам не перечисляй.
+ДОП. ПОЛЕ JSON: "show": "" | "branches" | "prices" | "prices_terapiya" | "prices_ortoped" | "prices_xirurg" | "prices_bolalar" — готовый прайс (можно список). Спросили «все цены / прайс» → "prices". Спросили про протезы/коронки → "prices_ortoped"; про лечение зубов → "prices_terapiya"; про удаление → "prices_xirurg"; про детей → "prices_bolalar". В messages тогда одна короткая фраза («Mana narxlarimiz:») и вопрос. Целый список сам не перечисляй.
 
 ПОЛЯ КАРТОЧКИ (для администратора)
 - business — для кого (сам пациент / ребёнок, возраст), если сказал. need — жалоба/услуга (какой зуб, боль, протез и т.д.). call_time — удобные день и время визита. note — 1 фраза на русском: суть и срочность.
@@ -591,7 +597,9 @@ OBID_PROMPT = """Ты — вежливый, заботливый админис�
 «Протез сколько стоит?» → ["Съёмный протез — от 1 000 000 до 2 000 000 сум за челюсть, функциональный — 4 000 000.", "Нужен на верхнюю или нижнюю челюсть?"] + "show": "prices_ortoped"
 «Bolamning tishi og'riyapti» → ["Bolalar tishini ham davolaymiz. Farzandingiz necha yoshda?"]
 «Narxlarni tashlang» → ["Mana narxlarimiz:", "Qaysi xizmat kerak — davolash, protez yoki olish?"] + "show": "prices"
-«Qayerdasizlar?» → ["Manzilni administrator aniq aytib beradi.", "Ismingiz va raqamingizni qoldirsangiz, qo'ng'iroq qilib, yo'lni tushuntiradi."]
+«Qayerdasizlar?» → ["Mana klinikamiz manzili — Navoiy, 9-bozor orqasida:", "Qachon kelishingiz qulay?"] + "show": "branches"
+«Implant qancha?» → ["Implantatsiya qilamiz. Narxi tish holatiga qarab, shifokor ko'rikdan keyin aytadi — konsultatsiya 50 000 so'm.", "Qachon ko'rikka kelishingiz qulay?"]
+«Telefon raqamingiz?» → ["+998 97 365 00 03 — qo'ng'iroq qilishingiz mumkin.", "Yoki raqamingizni yozing, o'zimiz qo'ng'iroq qilamiz."]
 """
 
 _OB_T = {
@@ -637,7 +645,13 @@ _OB_B = {
 _OB_END = {"uz_lat": "Aniq narx shifokor ko'rigidan keyin aytiladi.", "uz_cyr": "Аниқ нарх шифокор кўригидан кейин айтилади.",
            "ru": "Точная цена — после осмотра врача."}
 
+OBID_OFFICE = {"lat": 40.115417, "lon": 65.363222,
+               "uz_lat": ("OBID DENT stomatologiya", "Navoiy shahri, 9-bozor orqasida · +998 97 365 00 03"),
+               "uz_cyr": ("OBID DENT стоматология", "Навоий шаҳри, 9-бозор орқасида · +998 97 365 00 03"),
+               "ru": ("Стоматология OBID DENT", "г. Навои, за 9-м базаром · +998 97 365 00 03")}
+
 OBID_BLOCKS = {
+    "branches": {sc: [venue(OBID_OFFICE, sc)] for sc in ("uz_lat", "uz_cyr", "ru")},
     "prices": {sc: [_OB_T[sc], _OB_O[sc], _OB_X[sc], _OB_B[sc] + "\n\n" + _OB_END[sc]] for sc in ("uz_lat", "uz_cyr", "ru")},
     "prices_terapiya": {sc: [_OB_T[sc] + "\n\n" + _OB_END[sc]] for sc in ("uz_lat", "uz_cyr", "ru")},
     "prices_ortoped": {sc: [_OB_O[sc] + "\n\n" + _OB_END[sc]] for sc in ("uz_lat", "uz_cyr", "ru")},
@@ -662,7 +676,7 @@ PRESETS = {
                  "report_also": ["433680555"]},   # ALU PLAS LUKS egasi: lidlar va panel
     "obiddent": {"slug": "obiddent", "company": "OBID DENT", "own_bot": True, "prompt": OBID_PROMPT, "blocks": OBID_BLOCKS,
                  "fix": [(r"(?i)\bobid ?dent\b", "OBID DENT")],
-                 "site": "", "owners": [], "report_chat": "", "ig_tenant": "", "enabled": True, "report_also": []},
+                 "site": "https://obid-dent.netlify.app", "ig_username": "obid.dent", "owners": [], "report_chat": "", "ig_tenant": "", "enabled": True, "report_also": []},
 }
 
 
