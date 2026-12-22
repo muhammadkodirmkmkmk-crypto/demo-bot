@@ -390,6 +390,11 @@ def on_webhook(payload):
                 print("IG message for unknown tenant", ig_id)
                 continue
             text = (msg.get("text") or "").strip()
+            ctx = ""
+            if (msg.get("reply_to") or {}).get("story"):
+                ctx = "[клиент ответил на нашу историю] "          # storis'ga javob — mijoz kontentimizni ko'rgan
+            elif msg.get("referral") or ev.get("referral"):
+                ctx = "[клиент пришёл с рекламы] "
             if not text:
                 kinds = [a.get("type") for a in msg.get("attachments", [])]
                 if "audio" in kinds:
@@ -399,6 +404,8 @@ def on_webhook(payload):
                     text = "[клиент отправил вложение (" + ", ".join(k for k in kinds if k) + ") без подписи]"
                 else:
                     continue
+            if ctx and text:
+                text = ctx + text
             key = f"{bc}:{sender}"
             c = core.chat_state(key)
             first_time = not c.get("channel")
