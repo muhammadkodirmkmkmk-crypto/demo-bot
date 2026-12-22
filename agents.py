@@ -558,6 +558,7 @@ OBID_PROMPT = """Ты — вежливый, заботливый админис�
 - Био протез — 2 000 000 за челюсть. Light протез — 2 000 000 за челюсть. Функциональный протез — 4 000 000.
 - Микропротез — 500 000–700 000.
 - Коронка: напыление — 250 000; циркон — 250 000; литая (quyma) — 400 000. Металлокерамика — 500 000. Диоксид циркония — 800 000–1 000 000.
+- Брекеты (ортодонтия) — 3 000 000–10 000 000 за одну челюсть.
 ХИРУРГИЯ
 - Консультация врача — 50 000.
 - Удаление зуба — 200 000–300 000. Удаление зуба мудрости (akl tishi) — 300 000–500 000.
@@ -571,8 +572,9 @@ OBID_PROMPT = """Ты — вежливый, заботливый админис�
 - Адрес: г. Навои, за 9-м базаром (Navoiy shahri, 9-bozor orqasida / Навоий шаҳри, 9-бозор орқасида). Телефон: +998 97 365 00 03. Instagram: @obid.dent.
 - Спросили адрес / локацию / «qayerdasiz» → поставь "show": "branches" — программа отправит точку на карте с адресом. В messages — одна короткая фраза («Mana klinikamiz manzili:»). Никогда не говори, что не можешь отправить локацию.
 - Спросили телефон → «+998 97 365 00 03».
-- Имплантация и брекеты/ортодонтия — ДЕЛАЕМ, но цены в прайсе нет: «Narxi tish holatiga qarab, shifokor ko'rikdan keyin aytadi — konsultatsiya 50 000 so'm.» и предложи записаться.
-Чего НЕТ в базе — НЕ выдумывай, говори «administrator aniqlab beradi» / «уточнит администратор» и попроси номер: часы работы и выходные, цены на импланты и брекеты, отбеливание, виниры, рассрочка, гарантия, скидки, акции.
+- БРЕКЕТЫ (ортодонтия, исправление прикуса; пациенты пишут «брекет», «брикет», «briket», «tishlarni tekislash») — 3 000 000 дан 10 000 000 so'mgacha за одну челюсть («bir jag' uchun 3 mln dan 10 mln gacha»), точная цена — после осмотра врача (зависит от системы брекетов и сложности). Предложи консультацию 50 000 и запись.
+- Имплантация — ДЕЛАЕМ, но цены в прайсе нет: «Narxi tish holatiga qarab, shifokor ko'rikdan keyin aytadi — konsultatsiya 50 000 so'm.» и предложи записаться.
+Чего НЕТ в базе — НЕ выдумывай, говори «administrator aniqlab beradi» / «уточнит администратор» и попроси номер: часы работы и выходные, цены на импланты, отбеливание, виниры, рассрочка, гарантия, скидки, акции.
 
 КАК ПОНИМАТЬ ПАЦИЕНТА (разговорный узбекский, Навои — частые ошибки бота)
 - «қатта / qatta / каерда / қайерда», а также «локация катта?», «клиника катта?» (разговорное «қаерда» = «где?», не «большой») → это вопрос про АДРЕС: сразу "show": "branches" и «Mana klinikamiz manzili — Navoiy, 9-bozor orqasida:». Никогда не отвечай «администратор айтиб беради» на вопрос «где».
@@ -615,6 +617,7 @@ OBID_PROMPT = """Ты — вежливый, заботливый админис�
 «Bolamning tishi og'riyapti» → ["Bolalar tishini ham davolaymiz. Farzandingiz necha yoshda?"]
 «Narxlarni tashlang» → ["Mana narxlarimiz:", "Qaysi xizmat kerak — davolash, protez yoki olish?"] + "show": "prices"
 «Qayerdasizlar?» → ["Mana klinikamiz manzili — Navoiy, 9-bozor orqasida:", "Qachon kelishingiz qulay?"] + "show": "branches"
+«Briket qancha turadi?» → ["Breketlar bir jag' uchun 3 mln dan 10 mln so'mgacha, tishlar holatiga qarab.", "Aniq narxni shifokor ko'rikda aytadi — konsultatsiya 50 000 so'm. Qachon kelishingiz qulay?"]
 «Implant qancha?» → ["Implantatsiya qilamiz. Narxi tish holatiga qarab, shifokor ko'rikdan keyin aytadi — konsultatsiya 50 000 so'm.", "Qachon ko'rikka kelishingiz qulay?"]
 «Telefon raqamingiz?» → ["+998 97 365 00 03 — qo'ng'iroq qilishingiz mumkin.", "Yoki raqamingizni yozing, o'zimiz qo'ng'iroq qilamiz."]
 """
@@ -635,13 +638,13 @@ _OB_T = {
 _OB_O = {
  "uz_lat": ("<b>👄 Ortopedik stomatologiya</b>\nQisman olib qo'yiladigan protez (akril) — 1 000 000 (bir jag')\nTo'liq olib qo'yiladigan protez (akril) — 1 500 000 (bir jag')\n"
             "Bio protez — 2 000 000 (bir jag')\nLight protez — 2 000 000 (bir jag')\nFunksional protez — 4 000 000\nMikroprotez — 500 000–700 000\n"
-            "Koronka: napylenie — 250 000 · sirkon — 250 000 · quyma — 400 000\nMetallokeramika — 500 000\nSirkon dioksidi — 800 000–1 000 000 so'm"),
+            "Koronka: napylenie — 250 000 · sirkon — 250 000 · quyma — 400 000\nMetallokeramika — 500 000\nSirkon dioksidi — 800 000–1 000 000\nBreketlar (ortodontiya) — 3 000 000–10 000 000 (bir jag') so'm"),
  "uz_cyr": ("<b>👄 Ортопедик стоматология</b>\nҚисман олиб қўйиладиган протез (акрил) — 1 000 000 (бир жағ)\nТўлиқ олиб қўйиладиган протез (акрил) — 1 500 000 (бир жағ)\n"
             "Био протез — 2 000 000 (бир жағ)\nLight протез — 2 000 000 (бир жағ)\nФункционал протез — 4 000 000\nМикропротез — 500 000–700 000\n"
-            "Коронка: напыление — 250 000 · циркон — 250 000 · қуйма — 400 000\nМеталлокерамика — 500 000\nЦиркон диоксиди — 800 000–1 000 000 сўм"),
+            "Коронка: напыление — 250 000 · циркон — 250 000 · қуйма — 400 000\nМеталлокерамика — 500 000\nЦиркон диоксиди — 800 000–1 000 000\nБрекетлар (ортодонтия) — 3 000 000–10 000 000 (бир жағ) сўм"),
  "ru": ("<b>👄 Ортопедическая стоматология</b>\nЧастичный съёмный протез (акрил) — 1 000 000 (одна челюсть)\nПолный съёмный протез (акрил) — 1 500 000 (одна челюсть)\n"
         "Био протез — 2 000 000 (одна челюсть)\nLight протез — 2 000 000 (одна челюсть)\nФункциональный протез — 4 000 000\nМикропротез — 500 000–700 000\n"
-        "Коронка: напыление — 250 000 · циркон — 250 000 · литая — 400 000\nМеталлокерамика — 500 000\nДиоксид циркония — 800 000–1 000 000 сум")}
+        "Коронка: напыление — 250 000 · циркон — 250 000 · литая — 400 000\nМеталлокерамика — 500 000\nДиоксид циркония — 800 000–1 000 000\nБрекеты (ортодонтия) — 3 000 000–10 000 000 (одна челюсть) сум")}
 _OB_X = {
  "uz_lat": ("<b>🩺 Xirurgik stomatologiya</b>\nShifokor konsultatsiyasi — 50 000\nTish olish — 200 000–300 000\nAkl tishini olish — 300 000–500 000\n"
             "Ildiz uchi rezeksiyasi — 200 000–500 000\nPeriostitni kesib yiring chiqarish — 300 000–500 000\nSut tishlarini olish — 100 000–150 000\n"
